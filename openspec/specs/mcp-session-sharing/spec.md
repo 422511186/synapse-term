@@ -3,7 +3,9 @@
 ## Purpose
 
 TBD: 规定内嵌 MCP Server 对显式共享 Session 的寻址、当前环境验证、外部调用撤销、审计文本和输出完整性边界。
+
 ## Requirements
+
 ### Requirement: Explicit Session Sharing Boundary
 
 内嵌 MCP Server MUST 只允许当前由用户显式 Sharing 的 Session 被外部客户端寻址。Sharing registry MUST 位于 Electron Main；未共享、已取消 Sharing、已退出或已从 Session 管理器移除的 Session MUST 对外部客户端返回相同的 `SESSION_EXPIRED` 形态，不得泄露其他 Session 的存在性。`shareSession` 与 `unshareSession` IPC 调用 MUST 返回当前共享 Session 列表快照。
@@ -176,15 +178,20 @@ Share Text MUST 只描述一个明确共享的 Session 和连接前提：内嵌 
 - **THEN** 文本指导其使用该 Session 的五个 `synapse_*` 工具，先 status、再 observe、再带执行上下文 ID 执行，使用返回的 transactionId 调用 `synapse_wait`，并在 `SESSION_NOT_READY`、`SHELL_MISMATCH`、`SESSION_EXPIRED`、`EXECUTION_CONTEXT_REQUIRED` 或 `EXECUTION_CONTEXT_STALE` 时按错误指引停止盲目重试
 
 ### Requirement: Honest Sharing UI State
-
-Sharing 对话框 MUST 分别展示 Session 是否已 Sharing 与内嵌 MCP Server 是否当前可连接。MCP Server 未启用、Token 缺失或端点未运行时，界面不得显示“服务已配置连接方式”作为确定事实；停用 MCP 或 Token 变更导致 Sharing 被清理后，Settings Workspace MUST 刷新共享列表并提示用户重新配置/Sharing。
+Sharing 对话框 MUST 分别展示 Session 是否已 Sharing 与内嵌 MCP Server 是否当前可连接。MCP Server 未启用、Token 缺失或端点未运行时，界面不得显示“服务已配置连接方式”作为确定事实，MUST 使用警告样式提示并直接提供前往「MCP 服务」设置的快捷入口；Sharing 对话框在最小窗口高度（600px）下 MUST 保持正文区可滚动且底部复制与管理操作栏完整可见、不被视口裁切，并支持按下 `Escape` 关闭。工作区会话标签与「全部会话」列表 MUST 对已 Sharing 的 Session 显示明确的共享标识，会话操作菜单与 Sharing 对话框 MUST 提供就地「取消共享」操作；停用 MCP 或 Token 变更导致 Sharing 被清理后，Settings Workspace 与工作区 Sharing 标识 MUST 同步刷新。
 
 #### Scenario: Session is shared while MCP service is stopped
-
 - **WHEN** 用户完成 Sharing，但内嵌 MCP Server 当前未启用或没有有效 Token
-- **THEN** 对话框仍可展示 Session 已 Sharing，但明确提示 MCP Server 尚未运行及需要到 MCP 服务设置配置，Share Text 不包含真实 Token
+- **THEN** 对话框仍可展示 Session 已 Sharing，但以警告状态明确提示 MCP Server 尚未运行并提供直达「MCP 服务」设置的按钮，Share Text 不包含真实 Token
+
+#### Scenario: Share dialog keeps action buttons visible at 600px viewport height
+- **WHEN** 窗口高度为 600px 且用户打开 Sharing 对话框
+- **THEN** Share Text 预览区内部滚动，底部的「复制共享提示词块」「仅复制裸 ID」与「取消共享」操作 MUST 保持完整可见且可点击
+
+#### Scenario: Workspace tab displays Sharing state and supports in-place unshare
+- **WHEN** 用户对某个 Session 执行 Sharing 后返回工作区
+- **THEN** 该 Session 标签与「全部会话」列表 MUST 显示共享标识，用户可通过会话操作菜单或 Sharing 对话框直接取消共享并立即清除该标识
 
 #### Scenario: Settings list refreshes after revocation
-
 - **WHEN** 用户在 Settings Workspace 吊销 Token、重新生成 Token 或停用 MCP Server
 - **THEN** 页面显示的共享 Session 列表与 Main 当前 registry 一致，不保留已失效的旧 Sharing 条目
