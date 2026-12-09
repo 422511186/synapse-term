@@ -260,6 +260,10 @@ export class McpController {
     return [...this.#shared.values()].map(({ id, title, sharedAt }) => ({ id, title, sharedAt }));
   }
 
+  getPendingApproval(): VisibleApprovalRequest | undefined {
+    return this.#approvals.current;
+  }
+
   decideApproval(id: string, decision: 'allow_once' | 'allow_session' | 'denied'): boolean {
     return this.#approvals.decide(id, decision);
   }

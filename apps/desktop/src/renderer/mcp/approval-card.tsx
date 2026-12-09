@@ -1,5 +1,5 @@
-import { ShieldAlert } from 'lucide-react';
-import type { JSX } from 'react';
+import { Clock, ShieldAlert } from 'lucide-react';
+import { useEffect, useRef, useState, type JSX } from 'react';
 
 import type { McpApprovalDecision, McpApprovalRequest } from '../../shared/contracts.js';
 import { riskReasonZh } from '../i18n/zh-cn.js';
@@ -16,31 +16,90 @@ function formatBytes(value: number): string {
   return `${value.toLocaleString('en-US')} bytes`;
 }
 
+function remainingSecondsOf(expiresAt: number | undefined): number | undefined {
+  if (expiresAt === undefined) return undefined;
+  return Math.max(0, Math.ceil((expiresAt - Date.now()) / 1_000));
+}
+
 export function ApprovalCard({
   request,
+  sessionTitle,
   onDecide,
 }: {
   request: McpApprovalRequest;
+  sessionTitle?: string | undefined;
   onDecide: (decision: McpApprovalDecision) => void;
 }): JSX.Element {
+  const cardRef = useRef<HTMLElement>(null);
+  const commandRef = useRef<HTMLPreElement>(null);
+  const [remainingSeconds, setRemainingSeconds] = useState<number | undefined>(() =>
+    remainingSecondsOf(request.expiresAt),
+  );
+  const [commandOverflow, setCommandOverflow] = useState(false);
+
+  useEffect(() => {
+    cardRef.current?.focus({ preventScroll: true });
+  }, [request.id]);
+
+  useEffect(() => {
+    const pre = commandRef.current;
+    if (pre === null) return;
+    setCommandOverflow(
+      pre.scrollHeight > pre.clientHeight + 1 || pre.scrollWidth > pre.clientWidth + 1,
+    );
+  }, [request.command, request.id]);
+
+  useEffect(() => {
+    setRemainingSeconds(remainingSecondsOf(request.expiresAt));
+    if (request.expiresAt === undefined) return undefined;
+    const timer = window.setInterval(() => {
+      setRemainingSeconds(remainingSecondsOf(request.expiresAt));
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [request.expiresAt, request.id]);
+
+  const pendingCount = request.pendingCount ?? 0;
+
   return (
     <div aria-label="MCP 审批" aria-modal="true" className="approval-backdrop" role="dialog">
-      <section aria-labelledby="approval-title" className="approval-card">
+      <section
+        aria-labelledby="approval-title"
+        className="approval-card"
+        ref={cardRef}
+        tabIndex={-1}
+      >
         <div className="approval-header">
           <div className="approval-header-icon">
             <ShieldAlert aria-hidden="true" size={20} />
           </div>
-          <div>
+          <div className="approval-header-copy">
             <p className="approval-eyebrow">审批卡片 / MANUAL DECISION</p>
             <h2 id="approval-title">需要人工裁决</h2>
             <p className="approval-header-note">外部客户端请求执行一条需要你确认的命令。</p>
+          </div>
+          <div className="approval-header-meta">
+            {remainingSeconds !== undefined && (
+              <span
+                aria-label={`剩余 ${remainingSeconds} 秒自动拒绝`}
+                className={`approval-countdown ${remainingSeconds <= 15 ? 'is-urgent' : ''}`}
+              >
+                <Clock aria-hidden="true" size={12} />
+                {remainingSeconds}s
+              </span>
+            )}
+            {pendingCount > 0 && (
+              <span className="approval-queue-badge">另有 {pendingCount} 条待审批</span>
+            )}
           </div>
         </div>
         <div className="approval-content">
           <dl className="approval-details">
             <div className="approval-detail">
               <dt>目标 Session</dt>
-              <dd>
+              <dd className="approval-session-target">
+                {sessionTitle !== undefined && sessionTitle.length > 0 && (
+                  <strong className="approval-session-alias">{sessionTitle}</strong>
+                )}
                 <code>{request.sessionId}</code>
               </dd>
             </div>
@@ -112,9 +171,14 @@ export function ApprovalCard({
                 <h3 id="approval-command-title">命令全文</h3>
                 <p>请确认命令目标和参数后再选择裁决。</p>
               </div>
-              <span className="approval-section-hint">可滚动查看</span>
+              {commandOverflow && <span className="approval-section-hint">可滚动查看</span>}
             </div>
-            <pre aria-label="命令全文" className="approval-command-scroll" title={request.command}>
+            <pre
+              aria-label="命令全文"
+              className="approval-command-scroll"
+              ref={commandRef}
+              title={request.command}
+            >
               {request.command}
             </pre>
           </section>

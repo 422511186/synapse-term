@@ -374,4 +374,10 @@ describe('theme palette', () => {
       expect(darkResult.accent).toBe(SCHEME_CORE_PALETTES.dark.accent);
     });
   });
+  it('keeps dark ANSI black distinct from pure black terminal background', () => {
+    const theme = buildXtermTheme(darkState);
+    expect(theme.background).toBe('#000000');
+    expect(SCHEME_ANSI_PALETTES.dark.black).not.toBe('#000000');
+    expect(contrastRatioForTest(SCHEME_ANSI_PALETTES.dark.black, '#000000')).toBeGreaterThan(2.5);
+  });
 });

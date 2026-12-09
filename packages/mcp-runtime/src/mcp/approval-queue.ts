@@ -26,6 +26,8 @@ export type ApprovalDenialReason = 'user' | 'timeout' | 'cancelled';
 
 export interface VisibleApprovalRequest extends ApprovalRequest {
   id: string;
+  expiresAt?: number | undefined;
+  pendingCount?: number | undefined;
 }
 
 export interface ApprovalResolution {
@@ -41,6 +43,7 @@ export interface ApprovalQueueOptions {
 interface PendingItem extends VisibleApprovalRequest {
   resolve: (resolution: ApprovalResolution) => void;
   timer?: NodeJS.Timeout | undefined;
+  expiresAt?: number | undefined;
 }
 
 export class ApprovalQueue {
@@ -72,6 +75,8 @@ export class ApprovalQueue {
       ...(current.inputLimits === undefined ? {} : { inputLimits: current.inputLimits }),
       ...(current.text === undefined ? {} : { text: current.text }),
       ...(current.keys === undefined ? {} : { keys: current.keys }),
+      ...(current.expiresAt === undefined ? {} : { expiresAt: current.expiresAt }),
+      pendingCount: this.#pending.length,
     };
   }
 
@@ -121,6 +126,7 @@ export class ApprovalQueue {
     if (this.#current !== undefined || this.#pending.length === 0) return;
     const item = this.#pending.shift()!;
     this.#current = item;
+    item.expiresAt = Date.now() + this.#timeoutMs;
     item.timer = setTimeout(
       () => this.#finish(this.#current, 'denied', 'timeout'),
       this.#timeoutMs,

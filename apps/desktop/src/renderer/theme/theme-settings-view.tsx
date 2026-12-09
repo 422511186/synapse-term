@@ -14,6 +14,7 @@ import {
   getCustomThemeContrastIssues,
   resetCustomCoreColors,
   SCHEME_ANSI_PALETTES,
+  SCHEME_CORE_PALETTES,
   setCustomThemeEnabled,
 } from './theme-palette.js';
 
@@ -224,28 +225,33 @@ export function ThemeSettingsView({
         </div>
 
         <div className="theme-color-fields">
-          {COLOR_FIELDS.map((field) => (
-            <label className="theme-color-row" key={field.key}>
-              <span className="theme-color-label">{field.label}</span>
-              <input
-                aria-label={`${field.label} 输入`}
-                className="theme-color-input"
-                disabled={!canEdit}
-                onChange={(event) => updateColor(field.key, event.target.value)}
-                spellCheck={false}
-                type="text"
-                value={settings.customTheme[field.key]}
-              />
-              <input
-                aria-label={`${field.label} 选择器`}
-                className="theme-color-swatch"
-                disabled={!canEdit}
-                onChange={(event) => updateColor(field.key, event.target.value)}
-                type="color"
-                value={settings.customTheme[field.key]}
-              />
-            </label>
-          ))}
+          {COLOR_FIELDS.map((field) => {
+            const displayedValue = settings.customTheme.enabled
+              ? settings.customTheme[field.key]
+              : SCHEME_CORE_PALETTES[scheme][field.key];
+            return (
+              <label className="theme-color-row" key={field.key}>
+                <span className="theme-color-label">{field.label}</span>
+                <input
+                  aria-label={`${field.label} 输入`}
+                  className="theme-color-input"
+                  disabled={!canEdit}
+                  onChange={(event) => updateColor(field.key, event.target.value)}
+                  spellCheck={false}
+                  type="text"
+                  value={displayedValue}
+                />
+                <input
+                  aria-label={`${field.label} 选择器`}
+                  className="theme-color-swatch"
+                  disabled={!canEdit}
+                  onChange={(event) => updateColor(field.key, event.target.value)}
+                  type="color"
+                  value={displayedValue}
+                />
+              </label>
+            );
+          })}
         </div>
 
         {contrastIssues.length > 0 && (

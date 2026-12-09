@@ -222,7 +222,7 @@ test('uses default aliases and supports duplicate renames', async ({ page }) => 
   const alias = dialog.getByLabel('Session Alias');
   await expect(alias).toHaveValue('终端 1');
   await alias.fill('   ');
-  await dialog.getByRole('button', { name: '创建并连接', exact: true }).click();
+  await dialog.getByRole('button', { name: '创建会话', exact: true }).click();
 
   const createdTab = page.getByRole('tab', { name: '终端 1 Zsh', exact: true });
   await expect(createdTab).toBeVisible();

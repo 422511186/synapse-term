@@ -94,7 +94,7 @@ test('verifies real MCP calls, interactive input, approvals, visibility, grants,
   await page.getByRole('button', { name: '新建终端会话', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: '新建终端会话' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: '创建并连接' }).click();
+  await dialog.getByRole('button', { name: '创建会话' }).click();
   await expect(page.getByRole('tab')).toBeVisible();
 
   await page.getByRole('button', { name: '设置' }).click();

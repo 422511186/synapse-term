@@ -25,6 +25,7 @@ export const DESKTOP_IPC_REQUEST_CHANNELS = [
   'mcp:list-shared',
   'mcp:share-session',
   'mcp:unshare-session',
+  'mcp:get-pending-approval',
   'mcp:decide-approval',
 ] as const;
 

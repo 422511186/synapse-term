@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Radio, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Radio, Share2, X } from 'lucide-react';
 import {
   useCallback,
   useLayoutEffect,
@@ -15,6 +15,7 @@ export function SessionTabList({
   sessions,
   activeSessionId,
   isExecuting,
+  isShared,
   onSelect,
   onClose,
   onRename,
@@ -23,7 +24,8 @@ export function SessionTabList({
   sessions: SessionSummary[];
   activeSessionId: string;
   isExecuting: (sessionId: string) => boolean;
-  onSelect: (sessionId: string) => void;
+  isShared?: (sessionId: string) => boolean;
+  onSelect: (sessionId: string, options?: { focusTerminal?: boolean }) => void;
   onClose: (session: SessionSummary) => void;
   onRename: (session: SessionSummary) => void;
   onOpenMenu: (sessionId: string, x: number, y: number) => void;
@@ -101,7 +103,7 @@ export function SessionTabList({
     const nextSession = sessions[target];
     if (!nextSession) return;
     event.preventDefault();
-    onSelect(nextSession.id);
+    onSelect(nextSession.id, { focusTerminal: false });
     buttonsRef.current.get(nextSession.id)?.focus({ preventScroll: true });
   };
 
@@ -143,7 +145,7 @@ export function SessionTabList({
                 aria-label={`${session.title} ${session.terminalType}`}
                 aria-selected={active}
                 className="session-tab-select"
-                onClick={() => onSelect(session.id)}
+                onClick={() => onSelect(session.id, { focusTerminal: true })}
                 onDoubleClick={() => onRename(session)}
                 onKeyDown={(event) => handleKeyDown(event, session, index)}
                 ref={(element) => {
@@ -164,6 +166,13 @@ export function SessionTabList({
                   <span className="session-tab-title">{session.title}</span>
                   <span className="session-tab-type">{session.terminalType}</span>
                 </span>
+                {isShared?.(session.id) && (
+                  <Share2
+                    aria-label="已共享到 MCP"
+                    className="session-shared-indicator"
+                    size={12}
+                  />
+                )}
                 {isExecuting(session.id) && (
                   <Radio
                     aria-label="外部执行中"

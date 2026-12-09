@@ -102,4 +102,23 @@ describe('ApprovalQueue', () => {
     queue.decide(queue.current?.id ?? '', 'allow_once');
     await expect(other).resolves.toEqual({ decision: 'allow_once', reason: 'user' });
   });
+
+  it('exposes expiresAt and pendingCount on the active approval request', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-09T00:00:00.000Z'));
+      const queue = new ApprovalQueue({ timeoutMs: 60_000 });
+      const first = queue.request(request);
+      const second = queue.request({ ...request, command: 'second' });
+      expect(queue.current?.expiresAt).toBe(Date.now() + 60_000);
+      expect(queue.current?.pendingCount).toBe(1);
+      queue.decide(queue.current?.id ?? '', 'allow_once');
+      await first;
+      expect(queue.current?.pendingCount).toBe(0);
+      queue.decide(queue.current?.id ?? '', 'denied');
+      await second;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

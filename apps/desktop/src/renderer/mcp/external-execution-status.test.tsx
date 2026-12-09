@@ -29,4 +29,13 @@ describe('ExternalExecutionStatus', () => {
 
     expect(markup).toBe('');
   });
+
+  it('renders an interrupt control when onInterrupt is provided', () => {
+    const markup = renderToStaticMarkup(
+      <ExternalExecutionStatus execution={execution} onInterrupt={() => undefined} />,
+    );
+
+    expect(markup).toContain('中断外部执行');
+    expect(markup).toContain('中断');
+  });
 });
