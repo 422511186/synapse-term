@@ -34,6 +34,7 @@ describe('desktop IPC contract', () => {
       'mcp:list-shared',
       'mcp:share-session',
       'mcp:unshare-session',
+      'mcp:get-pending-approval',
       'mcp:decide-approval',
     ]);
     expect(DESKTOP_IPC_EVENT_CHANNELS).toEqual([

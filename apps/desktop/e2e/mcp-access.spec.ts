@@ -201,3 +201,36 @@ test('shows the saved custom colors and safe text fallback in light settings', a
     )
     .toEqual({ foreground: '#ffffff', uiText: '#09090b' });
 });
+
+test('keeps ShareDialog actions visible at 600px height and supports tab sharing badge and in-place unshare', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 600 });
+  await page.goto('/?sessions=1');
+
+  await page.locator('.session-tab').first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: '共享到 MCP' }).click();
+  const shareDialog = page.getByRole('dialog', { name: '共享终端会话' });
+  await expect(shareDialog).toBeVisible();
+
+  // Primary copy button & unshare button must remain inside the 600px viewport
+  await expect(shareDialog.getByRole('button', { name: '复制共享提示词块' })).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(shareDialog.getByRole('button', { name: '取消共享' })).toBeInViewport({
+    ratio: 1,
+  });
+
+  // Stopped MCP shows shortcut to MCP settings
+  await expect(shareDialog.getByRole('button', { name: '前往 MCP 服务设置' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(shareDialog).toHaveCount(0);
+
+  // Tab now displays Sharing badge and context menu offers in-place unshare
+  await expect(page.locator('.session-tab .session-shared-indicator')).toBeVisible();
+  await page.locator('.session-tab').first().click({ button: 'right' });
+  const menu = page.getByRole('menu', { name: '会话操作菜单' });
+  await expect(menu.getByRole('menuitem', { name: '查看共享信息' })).toBeVisible();
+  await menu.getByRole('menuitem', { name: '取消共享' }).click();
+  await expect(page.locator('.session-tab .session-shared-indicator')).toHaveCount(0);
+});

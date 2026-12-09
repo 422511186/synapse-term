@@ -1,24 +1,39 @@
-import { Check, Copy, Share2, Terminal, X } from 'lucide-react';
-import { useState, type JSX } from 'react';
+import { AlertTriangle, Check, Copy, Settings, Share2, Terminal, Unlink, X } from 'lucide-react';
+import { useEffect, useState, type JSX } from 'react';
 
 import type { McpRuntimeStatus } from '../../shared/contracts.js';
 import { buildShareText } from './share-text.js';
 
 export function ShareDialog({
+  mcpStatus,
   onClose,
+  onOpenMcpSettings,
+  onUnshare,
   sessionId,
   terminalType,
   title,
-  mcpStatus,
 }: {
+  mcpStatus: McpRuntimeStatus;
   onClose: () => void;
+  onOpenMcpSettings?: () => void;
+  onUnshare?: () => void | Promise<void>;
   sessionId: string;
   terminalType: string;
   title: string;
-  mcpStatus: McpRuntimeStatus;
 }): JSX.Element {
   const [copied, setCopied] = useState<'share' | 'id' | undefined>();
   const shareText = buildShareText({ sessionId, terminalType, title });
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const copy = (value: string, target: 'share' | 'id'): void => {
     if (typeof navigator === 'undefined' || navigator.clipboard === undefined) return;
@@ -33,6 +48,9 @@ export function ShareDialog({
       aria-label="共享终端会话"
       aria-modal="true"
       className="share-dialog-backdrop"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
       role="dialog"
     >
       <section className="share-dialog-card" aria-labelledby="share-dialog-title">
@@ -71,11 +89,11 @@ export function ShareDialog({
             <span className="share-session-badge">已共享</span>
           </div>
 
-          <div className="share-setup-callout">
+          <div className={`share-setup-callout ${mcpStatus.running ? '' : 'is-warning'}`}>
             <div className="share-setup-check" aria-hidden="true">
-              <Check size={15} />
+              {mcpStatus.running ? <Check size={15} /> : <AlertTriangle size={15} />}
             </div>
-            <div>
+            <div className="share-setup-copy">
               <strong>{mcpStatus.running ? '内嵌 MCP Server 可连接' : 'Session 已共享'}</strong>
               <p>
                 {mcpStatus.running
@@ -83,6 +101,12 @@ export function ShareDialog({
                   : '内嵌 MCP Server 当前未运行；请先到 MCP 服务设置启用服务并配置 Token。'}{' '}
                 下面的 Share Text 不包含真实 Token。
               </p>
+              {!mcpStatus.running && onOpenMcpSettings !== undefined && (
+                <button className="share-setup-link" onClick={onOpenMcpSettings} type="button">
+                  <Settings aria-hidden="true" size={13} />
+                  前往 MCP 服务设置
+                </button>
+              )}
             </div>
           </div>
 
@@ -96,26 +120,36 @@ export function ShareDialog({
             </div>
             <pre aria-label="共享提示词预览">{shareText}</pre>
           </div>
-
-          <div className="share-dialog-actions">
-            <button
-              className="share-dialog-button is-primary"
-              onClick={() => copy(shareText, 'share')}
-              type="button"
-            >
-              {copied === 'share' ? <Check size={16} /> : <Share2 size={16} />}
-              {copied === 'share' ? '已复制 Share Text' : '复制共享提示词块'}
-            </button>
-            <button
-              className="share-dialog-button"
-              onClick={() => copy(sessionId, 'id')}
-              type="button"
-            >
-              {copied === 'id' ? <Check size={16} /> : <Copy size={16} />}
-              {copied === 'id' ? '已复制裸 ID' : '仅复制裸 ID'}
-            </button>
-          </div>
         </div>
+
+        <footer className="share-dialog-actions">
+          <button
+            className="share-dialog-button is-primary"
+            onClick={() => copy(shareText, 'share')}
+            type="button"
+          >
+            {copied === 'share' ? <Check size={16} /> : <Share2 size={16} />}
+            {copied === 'share' ? '已复制 Share Text' : '复制共享提示词块'}
+          </button>
+          <button
+            className="share-dialog-button"
+            onClick={() => copy(sessionId, 'id')}
+            type="button"
+          >
+            {copied === 'id' ? <Check size={16} /> : <Copy size={16} />}
+            {copied === 'id' ? '已复制裸 ID' : '仅复制裸 ID'}
+          </button>
+          {onUnshare !== undefined && (
+            <button
+              className="share-dialog-button is-danger"
+              onClick={() => void onUnshare()}
+              type="button"
+            >
+              <Unlink aria-hidden="true" size={15} />
+              取消共享
+            </button>
+          )}
+        </footer>
       </section>
     </div>
   );

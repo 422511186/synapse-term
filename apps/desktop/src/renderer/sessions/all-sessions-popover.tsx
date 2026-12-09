@@ -1,6 +1,6 @@
 /** 全部会话弹层（自 app.tsx 拆分）：搜索与切换会话 */
 import type { JSX } from 'react';
-import { Search, SquareX, X } from 'lucide-react';
+import { Search, Share2, SquareX, X } from 'lucide-react';
 
 import type { SessionSummary } from '../../preload/preload-api.js';
 import { isInteractiveSession } from '../session-selection.js';
@@ -8,6 +8,7 @@ import { getSessionAvailability } from '../session-status.js';
 
 export function AllSessionsPopover({
   activeSessionId,
+  isShared,
   onClose,
   onCloseAll,
   onQueryChange,
@@ -16,6 +17,7 @@ export function AllSessionsPopover({
   sessions,
 }: {
   activeSessionId: string | undefined;
+  isShared?: (sessionId: string) => boolean;
   onClose: (sessionId: string) => void | Promise<void>;
   onCloseAll: () => void;
   onQueryChange: (query: string) => void;
@@ -45,13 +47,14 @@ export function AllSessionsPopover({
       <div aria-label="会话列表" className="session-all-list" role="listbox">
         {visibleSessions.map((session) => {
           const availability = getSessionAvailability(session);
+          const interactive = isInteractiveSession(session);
+          const shared = isShared?.(session.id) === true;
           return (
-            <div className="session-all-row" key={session.id}>
+            <div className={`session-all-row ${interactive ? '' : 'is-inactive'}`} key={session.id}>
               <button
                 aria-label={`${session.title} ${session.terminalType}`}
                 aria-selected={session.id === activeSessionId}
                 className="session-all-select"
-                disabled={!isInteractiveSession(session)}
                 onClick={() => onSelect(session)}
                 role="option"
                 type="button"
@@ -64,6 +67,16 @@ export function AllSessionsPopover({
                   />
                   <span className="session-all-title">{session.title}</span>
                   <span className="session-all-type">{session.terminalType}</span>
+                  {shared && (
+                    <span
+                      aria-label="已共享到 MCP"
+                      className="session-shared-pill"
+                      title="已共享到 MCP"
+                    >
+                      <Share2 aria-hidden="true" size={11} />
+                      已共享
+                    </span>
+                  )}
                 </span>
                 <span className="session-all-status">{availability.label}</span>
               </button>

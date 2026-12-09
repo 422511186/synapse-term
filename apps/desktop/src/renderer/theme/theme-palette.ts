@@ -319,7 +319,7 @@ export function applyThemeToDocument(state: ThemeState): void {
 // `terminalText` is customized, those values win over the scheme palette.
 export const SCHEME_ANSI_PALETTES: Record<ThemeScheme, TerminalTextPalette> = {
   dark: {
-    black: '#000000',
+    black: '#52525b',
     red: '#f87171',
     green: '#34d399',
     yellow: '#fcd34d',

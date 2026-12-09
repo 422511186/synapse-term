@@ -161,6 +161,8 @@ export function createMockDesktopApi(): DesktopApi {
           reasons: [
             { code: 'unknown-executable', subject: command.trim().split(/\s+/)[0] ?? command },
           ],
+          expiresAt: Date.now() + 60_000,
+          pendingCount: 0,
         };
         emitApproval(activeApproval);
         return activeApproval.id;
@@ -322,6 +324,8 @@ export function createMockDesktopApi(): DesktopApi {
         sharedSessions.delete(sessionId);
         return [...sharedSessions.values()];
       },
+      getPendingApproval: async () =>
+        activeApproval === undefined ? undefined : structuredClone(activeApproval),
       decideApproval: async (id, decision: McpApprovalDecision) => {
         if (activeApproval?.id !== id) throw new Error('Approval request not found');
         const request = activeApproval!;

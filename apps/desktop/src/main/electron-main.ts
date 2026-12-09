@@ -1,7 +1,17 @@
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, shell } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeTheme,
+  Notification,
+  shell,
+} from 'electron';
 import { ApprovalQueue, EmbeddedMcpServer, McpController } from '@synapse-term/mcp-runtime';
 import { SessionRuntime } from '@synapse-term/session-runtime';
 
@@ -10,8 +20,12 @@ import {
   DESKTOP_IPC_REQUEST_CHANNELS,
   type DesktopIpcEventChannel,
 } from '../shared/desktop-ipc-channels.js';
-import { DesktopWindowRegistry, createBrowserWindowOptions } from './electron-window.js';
-import { resolveWindowBackgroundColor } from './electron-window.js';
+import {
+  DesktopWindowRegistry,
+  createBrowserWindowOptions,
+  resolveTitleBarOverlay,
+  resolveWindowBackgroundColor,
+} from './electron-window.js';
 import { GeneralSettingsController } from './settings/general-settings-controller.js';
 import { sanitizeGeneralSettings } from './settings/general-settings.js';
 import { SessionIpcAdapter } from './session-ipc-adapter.js';
@@ -42,21 +56,48 @@ function buildThemeState(settings: GeneralSettings): ThemeState {
   };
 }
 
+function syncWindowChromeScheme(scheme: 'light' | 'dark'): void {
+  const background = resolveWindowBackgroundColor(scheme);
+  const overlay = resolveTitleBarOverlay(scheme);
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (window.isDestroyed()) continue;
+    window.setBackgroundColor(background);
+    if (process.platform === 'win32' && typeof window.setTitleBarOverlay === 'function') {
+      window.setTitleBarOverlay(overlay);
+    }
+  }
+}
+
 function applyTheme(settings: GeneralSettings): void {
   appliedGeneralSettings = settings;
   nativeTheme.themeSource = settings.themeMode;
   const scheme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
-  for (const window of BrowserWindow.getAllWindows()) {
-    if (window.isDestroyed()) continue;
-    window.setBackgroundColor(resolveWindowBackgroundColor(scheme));
-  }
+  syncWindowChromeScheme(scheme);
   broadcast('theme:changed', buildThemeState(settings));
+}
+
+function resolveWindowIconPath(): string | undefined {
+  const candidates = [
+    join(app.getAppPath(), '../../build/icon.png'),
+    join(app.getAppPath(), 'build/icon.png'),
+    join(process.resourcesPath ?? '', 'icon.png'),
+  ];
+  return candidates.find((candidate) => candidate.length > 0 && existsSync(candidate));
 }
 
 function createWindow(): void {
   const directory = import.meta.dirname ?? join(app.getAppPath(), 'dist/main');
   const preloadPath = join(directory, '../preload/preload.cjs');
-  const window = windows.retain(new BrowserWindow(createBrowserWindowOptions(preloadPath)));
+  const scheme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+  const window = windows.retain(
+    new BrowserWindow(
+      createBrowserWindowOptions(preloadPath, {
+        platform: process.platform,
+        scheme,
+        icon: resolveWindowIconPath(),
+      }),
+    ),
+  );
   window.webContents.on('render-process-gone', (_event, details) => {
     console.error('[desktop-main] renderer-gone', details);
   });
@@ -138,9 +179,39 @@ function isTrustedRendererEvent(event: Electron.IpcMainInvokeEvent): boolean {
   }
 }
 
+function notifyBackgroundApproval(payload: unknown): void {
+  if (!Notification.isSupported()) return;
+  const approval = payload as { command?: string } | undefined;
+  const summary =
+    typeof approval?.command === 'string' && approval.command.trim().length > 0
+      ? `命令：${approval.command.trim().slice(0, 120)}`
+      : '外部客户端请求执行高危命令，请在 60 秒内裁决。';
+  const notification = new Notification({
+    title: 'Synapse Term 需要人工审批',
+    body: summary,
+  });
+  notification.on('click', () => {
+    const existing = BrowserWindow.getAllWindows().find((win) => !win.isDestroyed());
+    if (existing !== undefined) {
+      if (existing.isMinimized()) existing.restore();
+      existing.show();
+      existing.focus();
+      return;
+    }
+    createWindow();
+  });
+  notification.show();
+}
+
 function broadcast(channel: DesktopIpcEventChannel, payload: unknown): void {
-  for (const window of BrowserWindow.getAllWindows()) {
-    if (window.isDestroyed()) continue;
+  const openWindows = BrowserWindow.getAllWindows().filter((window) => !window.isDestroyed());
+  if (channel === 'mcp:approval') {
+    const hasFocused = openWindows.some(
+      (window) => !window.isMinimized() && window.isVisible() && window.isFocused(),
+    );
+    if (!hasFocused) notifyBackgroundApproval(payload);
+  }
+  for (const window of openWindows) {
     if (channel === 'mcp:approval') {
       if (window.isMinimized()) window.restore();
       window.show();
@@ -162,6 +233,7 @@ function registerMcpIpc(controller: McpController, lifecycle: DesktopLifecycle):
     'mcp:list-shared': () => controller.listShared(),
     'mcp:share-session': (args) => controller.share(String(args[0])),
     'mcp:unshare-session': (args) => controller.unshare(String(args[0])),
+    'mcp:get-pending-approval': () => controller.getPendingApproval(),
     'mcp:decide-approval': (args) => controller.decideApproval(String(args[0]), args[1] as never),
   };
   for (const [channel, handler] of Object.entries(handlers)) {
@@ -193,6 +265,7 @@ async function startDesktopMain(): Promise<void> {
   });
   const handleThemeUpdated = (): void => {
     // Re-emits when the OS appearance changes while the theme follows the system.
+    syncWindowChromeScheme(nativeTheme.shouldUseDarkColors ? 'dark' : 'light');
     broadcast('theme:changed', buildThemeState(appliedGeneralSettings));
   };
   nativeTheme.on('updated', handleThemeUpdated);

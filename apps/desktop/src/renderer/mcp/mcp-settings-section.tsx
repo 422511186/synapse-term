@@ -327,9 +327,6 @@ export function McpSettingsView(props: McpSettingsViewProps): JSX.Element {
                   <span className="mcp-mode-title">{mode.label}</span>
                   <span className="mcp-mode-description">{mode.description}</span>
                 </span>
-                {props.settings.approvalMode === mode.value && (
-                  <Check aria-hidden="true" className="mcp-mode-check" size={16} />
-                )}
               </label>
             ))}
           </div>

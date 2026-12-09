@@ -124,6 +124,7 @@ export interface DesktopApi {
     listSharedSessions(): Promise<SharedMcpSession[]>;
     shareSession(sessionId: string): Promise<SharedMcpSession[]>;
     unshareSession(sessionId: string): Promise<SharedMcpSession[]>;
+    getPendingApproval(): Promise<McpApprovalRequest | undefined>;
     decideApproval(id: string, decision: McpApprovalDecision): Promise<void>;
     onApproval(listener: (request: McpApprovalRequest) => void): () => void;
     onApprovalClosed(listener: (closure: McpApprovalClosure) => void): () => void;

@@ -1,4 +1,4 @@
-import { Download, ExternalLink, RefreshCw, RotateCw, X } from 'lucide-react';
+import { ChevronRight, Download, ExternalLink, RefreshCw, RotateCw, X } from 'lucide-react';
 import { useRef, useState, type JSX } from 'react';
 
 import {
@@ -128,7 +128,7 @@ export function UpdateSettings({
         {canDownload && (
           <button
             type="button"
-            className="mcp-action-button"
+            className="mcp-action-button is-primary"
             disabled={busy}
             onClick={() => void run(() => api.download(state.candidate!.id))}
           >
@@ -149,7 +149,7 @@ export function UpdateSettings({
         {canInstall && state?.candidate && (
           <button
             type="button"
-            className="mcp-action-button"
+            className="mcp-action-button is-primary"
             disabled={busy}
             onClick={() =>
               void run(async () => {
@@ -168,7 +168,10 @@ export function UpdateSettings({
       </div>
       {state?.candidate?.releaseNotes && (
         <details className="update-release-notes">
-          <summary>{state.candidate.version} 发布说明</summary>
+          <summary>
+            <ChevronRight aria-hidden="true" className="update-release-chevron" size={15} />
+            <span>{state.candidate.version} 发布说明</span>
+          </summary>
           <pre>{state.candidate.releaseNotes}</pre>
         </details>
       )}

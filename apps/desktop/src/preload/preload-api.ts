@@ -92,6 +92,7 @@ export function createDesktopApi(ipc: RendererIpc, platform?: string): DesktopAp
       listSharedSessions: () => invoke<SharedMcpSession[]>('mcp:list-shared'),
       shareSession: (sessionId: string) => invoke('mcp:share-session', sessionId),
       unshareSession: (sessionId: string) => invoke('mcp:unshare-session', sessionId),
+      getPendingApproval: () => invoke<McpApprovalRequest | undefined>('mcp:get-pending-approval'),
       decideApproval: (id: string, decision: McpApprovalDecision) =>
         invoke('mcp:decide-approval', id, decision),
       onApproval: (listener) =>

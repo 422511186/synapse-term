@@ -4243,3 +4243,442 @@ button:not(:disabled) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* === polish-desktop-ui-and-mcp-ux === */
+.prototype-workspace-view[hidden] {
+  display: none !important;
+}
+
+/* Windows integrated titleBarOverlay single header */
+[data-desktop-platform='win32'] .prototype-header,
+[data-desktop-platform='win32'] .settings-workspace-header {
+  padding-right: 142px !important;
+  -webkit-app-region: drag;
+}
+
+[data-desktop-platform='win32'] .prototype-header button,
+[data-desktop-platform='win32'] .prototype-header input,
+[data-desktop-platform='win32'] .prototype-header select,
+[data-desktop-platform='win32'] .prototype-header textarea,
+[data-desktop-platform='win32'] .prototype-header [role='tab'],
+[data-desktop-platform='win32'] .settings-workspace-header button,
+[data-desktop-platform='win32'] .settings-workspace-header input,
+[data-desktop-platform='win32'] .settings-workspace-header select,
+[data-desktop-platform='win32'] .settings-workspace-header textarea {
+  -webkit-app-region: no-drag;
+}
+
+/* Hide empty tab container outline & native horizontal scrollbar on tabs */
+.session-tab-strip.is-empty .session-tabs-viewport {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.session-tab-list {
+  scrollbar-width: none !important;
+}
+
+.session-tab-list::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.session-shared-indicator {
+  flex: none;
+  color: var(--ui-status-info-fg);
+}
+
+.session-shared-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ui-status-info-fg);
+  background: var(--ui-status-info-bg);
+  flex: none;
+}
+
+/* Opaque popover & context menu surfaces + disabled range items */
+.session-context-menu,
+.session-all-popover {
+  background: var(--popover) !important;
+  backdrop-filter: none !important;
+}
+
+.session-context-menu button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.session-all-row.is-inactive .session-all-title,
+.session-all-row.is-inactive .session-all-type {
+  opacity: 0.72;
+}
+
+/* ShareDialog 600px viewport safety + warning state */
+.new-session-backdrop,
+.share-dialog-backdrop,
+.session-rename-backdrop,
+.runtime-error-backdrop {
+  z-index: 80 !important;
+}
+
+.approval-backdrop {
+  z-index: 90 !important;
+}
+
+.share-dialog-card {
+  display: flex !important;
+  flex-direction: column;
+  max-height: min(760px, calc(100vh - 32px)) !important;
+  overflow: hidden !important;
+}
+
+.share-dialog-header {
+  flex-shrink: 0;
+}
+
+.share-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.share-dialog-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--glass-border);
+  background: var(--surface-dialog);
+}
+
+.share-dialog-button.is-danger {
+  color: var(--ui-status-danger-fg);
+  border-color: color-mix(in srgb, var(--ui-status-danger-fg) 35%, transparent);
+  background: color-mix(in srgb, var(--ui-status-danger-bg) 60%, transparent);
+}
+
+.share-dialog-button.is-danger:hover,
+.share-dialog-button.is-danger:focus-visible {
+  background: var(--ui-status-danger-bg);
+}
+
+.share-setup-callout.is-warning {
+  border-color: color-mix(in srgb, var(--ui-status-warning-fg) 40%, transparent);
+  background: color-mix(in srgb, var(--ui-status-warning-bg) 75%, transparent);
+}
+
+.share-setup-callout.is-warning .share-setup-check {
+  color: var(--ui-status-warning-fg);
+  background: color-mix(in srgb, var(--ui-status-warning-fg) 16%, transparent);
+}
+
+.share-setup-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.share-setup-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ui-text-primary);
+  background: var(--surface-button);
+}
+
+.share-setup-link:hover,
+.share-setup-link:focus-visible {
+  background: var(--surface-hover);
+}
+
+/* ApprovalCard countdown, queue badge, alias, focus */
+.approval-card:focus {
+  outline: none;
+}
+
+.approval-header {
+  align-items: flex-start;
+}
+
+.approval-header-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.approval-header-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.approval-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-status-warning-fg);
+  background: var(--ui-status-warning-bg);
+}
+
+.approval-countdown.is-urgent {
+  color: var(--ui-status-danger-fg);
+  background: var(--ui-status-danger-bg);
+}
+
+.approval-queue-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ui-status-info-fg);
+  background: var(--ui-status-info-bg);
+}
+
+.approval-session-target {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.approval-session-alias {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-text-primary);
+}
+
+/* ExternalExecutionStatus interrupt + Session exited banner */
+.external-execution-slot {
+  flex: 0 0 auto !important;
+  flex-direction: column;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.external-execution-banner {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  height: auto !important;
+  min-height: 36px;
+  padding: 6px 16px !important;
+}
+
+.external-execution-command {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.external-execution-interrupt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--ui-status-execution-fg) 42%, transparent);
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ui-status-execution-fg);
+  background: color-mix(in srgb, var(--ui-status-execution-fg) 14%, transparent);
+  flex: none;
+}
+
+.external-execution-interrupt:hover,
+.external-execution-interrupt:focus-visible {
+  background: color-mix(in srgb, var(--ui-status-execution-fg) 24%, transparent);
+}
+
+.session-ended-banner {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--glass-border);
+  font-size: 12px;
+  color: var(--ui-text-primary);
+  background: var(--surface-raised);
+}
+
+.session-ended-banner.is-error {
+  color: var(--ui-status-danger-fg);
+  background: var(--ui-status-danger-bg);
+}
+
+.session-ended-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.session-ended-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.session-ended-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ui-text-primary);
+  background: var(--surface-button);
+}
+
+.session-ended-button.is-primary {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Explicit active-tab search bar */
+.terminal-search-bar {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 25;
+}
+
+.terminal-search-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 10px;
+  background: var(--popover) !important;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 28%);
+}
+
+.terminal-search-count {
+  font-size: 11px;
+  color: var(--ui-text-muted);
+  font-variant-numeric: tabular-nums;
+  padding: 0 4px;
+  flex: none;
+}
+
+.terminal-search-action {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ui-text-secondary);
+  background: transparent;
+  flex: none;
+}
+
+.terminal-search-action:hover:not(:disabled),
+.terminal-search-action:focus-visible:not(:disabled) {
+  color: var(--ui-text-primary);
+  background: var(--surface-hover);
+}
+
+.terminal-search-action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Settings Workspace polish: unified surface, sidebar height, update dot, switches, 2-col ANSI */
+.settings-workspace-shell {
+  z-index: 60 !important;
+}
+
+.settings-workspace-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.settings-workspace-body {
+  min-height: 100%;
+  align-items: flex-start;
+}
+
+.settings-nav {
+  align-self: flex-start;
+}
+
+.settings-nav-item {
+  position: relative;
+}
+
+.update-nav-indicator {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ui-status-success-fg);
+  flex: none;
+}
+
+.mcp-switch-control input:checked + .mcp-switch-track {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+.mcp-switch-control input:checked + .mcp-switch-track .mcp-switch-thumb {
+  background: var(--primary-foreground) !important;
+}
+
+.mcp-action-button.is-primary {
+  color: var(--primary-foreground) !important;
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  font-weight: 600;
+}
+
+.theme-color-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px 16px !important;
+}
+
+@media (max-width: 720px) {
+  .theme-color-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .session-tab {
+    flex-basis: 132px !important;
+  }
+
+  .session-tab-copy-block {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  .session-tab-type {
+    display: none !important;
+  }
+}

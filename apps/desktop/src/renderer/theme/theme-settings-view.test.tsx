@@ -143,6 +143,28 @@ describe('ThemeSettingsView', () => {
     expect(markup).toContain('disabled=""');
   });
 
+  it('reflects active light scheme defaults when custom theme is disabled', () => {
+    const markup = renderToStaticMarkup(
+      <ThemeSettingsView
+        busy={false}
+        onSetCustomTheme={vi.fn()}
+        onSetMode={vi.fn()}
+        scheme="light"
+        settings={{
+          themeMode: 'light',
+          customTheme: {
+            enabled: false,
+            background: '#09090b',
+            foreground: '#fafafa',
+            accent: '#fafafa',
+          },
+        }}
+      />,
+    );
+    expect(markup).toContain('value="#ffffff"');
+    expect(markup).not.toContain('value="#fafafa"');
+  });
+
   it('only accepts strict six-digit hex colors for the custom palette', () => {
     expect(HEX_COLOR_PATTERN.test('#101418')).toBe(true);
     expect(HEX_COLOR_PATTERN.test('#abcdef')).toBe(true);

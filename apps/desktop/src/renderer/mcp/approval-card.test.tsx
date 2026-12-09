@@ -102,4 +102,19 @@ describe('ApprovalCard', () => {
     expect(markup).toContain('menu choice');
     expect(markup).toContain('键名：down、enter');
   });
+
+  it('renders target Session alias, countdown timer, and pending queue count', () => {
+    const markup = renderToStaticMarkup(
+      <ApprovalCard
+        onDecide={() => undefined}
+        request={{ ...request, expiresAt: Date.now() + 45_000, pendingCount: 2 }}
+        sessionTitle="生产跳板机"
+      />,
+    );
+
+    expect(markup).toContain('生产跳板机');
+    expect(markup).toContain('session-1');
+    expect(markup).toContain('另有 2 条待审批');
+    expect(markup).toContain('approval-countdown');
+  });
 });

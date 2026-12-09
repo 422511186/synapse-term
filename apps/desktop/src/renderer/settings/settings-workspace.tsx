@@ -29,14 +29,18 @@ const SETTINGS_CATEGORIES: ReadonlyArray<{
 export function SettingsWorkspace({
   api,
   activeCategory,
+  hasUpdate = false,
   onBack,
   onSelectCategory,
+  onSharedChanged,
   themeScheme,
 }: {
   api?: DesktopApi | undefined;
   activeCategory: SettingsCategoryId;
+  hasUpdate?: boolean;
   onBack: () => void;
   onSelectCategory: (category: SettingsCategoryId) => void;
+  onSharedChanged?: (shared: SharedMcpSession[]) => void;
   themeScheme?: 'light' | 'dark' | undefined;
 }): JSX.Element {
   const [settings, setSettings] = useState<McpSettings | undefined>();
@@ -64,6 +68,7 @@ export function SettingsWorkspace({
         const [nextStatus, nextShared] = runtimeState;
         setStatus(nextStatus);
         setShared(nextShared);
+        onSharedChanged?.(nextShared);
       })
       .catch(() => {
         if (!disposed) setError('无法加载设置，请重试。');
@@ -81,6 +86,7 @@ export function SettingsWorkspace({
     ]);
     setStatus(nextStatus);
     setShared(nextShared);
+    onSharedChanged?.(nextShared);
   };
 
   const apply = async (action: Promise<McpSettings>): Promise<void> => {
@@ -111,11 +117,16 @@ export function SettingsWorkspace({
     }
   };
 
-  const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
+  const isMac =
+    api?.platform === 'darwin' ||
+    (api?.platform === undefined &&
+      typeof navigator !== 'undefined' &&
+      /Mac/i.test(navigator.platform));
+  const desktopPlatform = isMac ? 'darwin' : api?.platform === 'win32' ? 'win32' : undefined;
   return (
     <div
       className="settings-workspace-shell absolute inset-0 z-30 flex min-h-0 flex-col"
-      data-desktop-platform={isMac ? 'darwin' : undefined}
+      data-desktop-platform={desktopPlatform}
       data-testid="settings-workspace"
     >
       <header className="settings-workspace-header">
@@ -151,6 +162,9 @@ export function SettingsWorkspace({
                 >
                   <Icon aria-hidden="true" className="settings-nav-icon" size={16} />
                   <span className="settings-nav-title">{category.label}</span>
+                  {category.id === 'general' && hasUpdate && (
+                    <span aria-hidden="true" className="update-nav-indicator" />
+                  )}
                 </button>
               );
             })}

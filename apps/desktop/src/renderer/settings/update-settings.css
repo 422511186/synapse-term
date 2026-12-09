@@ -103,3 +103,19 @@
     border-radius: 14px;
   }
 }
+
+.update-release-notes summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+}
+.update-release-notes summary::-webkit-details-marker {
+  display: none;
+}
+.update-release-chevron {
+  transition: transform 0.16s ease;
+}
+.update-release-notes[open] .update-release-chevron {
+  transform: rotate(90deg);
+}

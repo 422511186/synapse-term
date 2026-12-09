@@ -81,7 +81,7 @@ test('creates a session from the new session modal', async ({ page }) => {
 
   const dialog = page.getByRole('dialog', { name: '新建终端会话' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: '创建并连接', exact: true }).click();
+  await dialog.getByRole('button', { name: '创建会话', exact: true }).click();
 
   await expect(page.getByRole('tab', { name: '终端 1 Zsh', exact: true })).toBeVisible();
   await expect(page.getByLabel('终端 1 终端')).toBeVisible();
@@ -95,7 +95,7 @@ test('creates a session from the quick-add empty state', async ({ page }) => {
 
   const dialog = page.getByRole('dialog', { name: '新建终端会话' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: '创建并连接', exact: true }).click();
+  await dialog.getByRole('button', { name: '创建会话', exact: true }).click();
 
   await expect(page.getByRole('tab', { name: '终端 1 Zsh', exact: true })).toBeVisible();
   await expect(page.getByLabel('终端 1 终端')).toBeVisible();
@@ -105,7 +105,7 @@ test('keeps terminal content when switching tabs', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '快速新建终端会话', exact: true }).click();
   let dialog = page.getByRole('dialog', { name: '新建终端会话' });
-  await dialog.getByRole('button', { name: '创建并连接', exact: true }).click();
+  await dialog.getByRole('button', { name: '创建会话', exact: true }).click();
   await expect(page.getByRole('tab', { name: '终端 1 Zsh', exact: true })).toBeVisible();
   await expect(
     page.locator('#active-terminal-panel .xterm-accessibility-tree:visible'),
@@ -113,7 +113,7 @@ test('keeps terminal content when switching tabs', async ({ page }) => {
 
   await page.getByRole('button', { name: '新建终端会话', exact: true }).click();
   dialog = page.getByRole('dialog', { name: '新建终端会话' });
-  await dialog.getByRole('button', { name: '创建并连接', exact: true }).click();
+  await dialog.getByRole('button', { name: '创建会话', exact: true }).click();
   await expect(page.getByRole('tab', { name: '终端 2 Zsh', exact: true })).toBeVisible();
 
   await page.getByRole('tab', { name: '终端 1 Zsh', exact: true }).click();
@@ -201,4 +201,67 @@ test('keeps settings controls within a narrow light-scheme viewport', async ({ p
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
     .toBeLessThanOrEqual(820);
+});
+
+test('preserves terminal content across settings round-trip and supports explicit Ctrl+F search', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: '快速新建终端会话', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '新建终端会话' });
+  await dialog.getByLabel('Session Alias').press('Enter');
+  await expect(page.getByRole('tab', { name: '终端 1 Zsh', exact: true })).toBeVisible();
+
+  // Search box must NOT appear before Ctrl+F
+  await expect(page.getByLabel('搜索终端输出')).toHaveCount(0);
+
+  // Visit Settings and return: terminal content stays intact
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await expect(page.getByTestId('settings-workspace')).toBeVisible();
+  await page.getByRole('button', { name: '返回工作区' }).click();
+  await expect(
+    page.locator('#active-terminal-panel .xterm-accessibility-tree:visible'),
+  ).toContainText('终端 1 已就绪');
+
+  // Open explicit search with Ctrl+F, search, then close with Escape
+  await page.keyboard.press('Control+f');
+  const searchInput = page.getByLabel('搜索终端输出');
+  await expect(searchInput).toBeVisible();
+  await expect(searchInput).toBeFocused();
+  await searchInput.fill('终端 1');
+  await searchInput.press('Enter');
+  await searchInput.press('Escape');
+  await expect(searchInput).toHaveCount(0);
+});
+
+test('closes popover when opening modals, disables empty close ranges, and shows exited session banner', async ({
+  page,
+}) => {
+  await page.goto('/?sessions=2&stale=1');
+
+  // Single-sided tab range items are disabled appropriately
+  await page
+    .getByRole('tab', { name: 'session 1 Git Bash', exact: true })
+    .click({ button: 'right' });
+  const menu = page.getByRole('menu', { name: '会话操作菜单' });
+  await expect(menu.getByRole('menuitem', { name: '关闭左侧所有' })).toBeDisabled();
+  await expect(menu.getByRole('menuitem', { name: '关闭右侧所有' })).toBeEnabled();
+  await page.keyboard.press('Escape');
+
+  // Open AllSessionsPopover and switch to the failed session to see ended banner
+  await page.getByRole('button', { name: '全部会话', exact: true }).click();
+  const popover = page.getByRole('dialog', { name: '全部会话' });
+  await expect(popover).toBeVisible();
+  await popover.getByRole('option', { name: 'session 1 Git Bash', exact: true }).click();
+  await expect(page.getByTestId('session-ended-banner')).toBeVisible();
+
+  // Opening NewSessionModal while AllSessionsPopover is open closes popover cleanly
+  await page.getByRole('button', { name: '全部会话', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '全部会话' })).toBeVisible();
+  await page.getByRole('button', { name: '新建终端会话', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '全部会话' })).toHaveCount(0);
+  const newDialog = page.getByRole('dialog', { name: '新建终端会话' });
+  await expect(newDialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(newDialog).toHaveCount(0);
 });
