@@ -60,7 +60,7 @@ Renderer 与 Main 通过 Electron IPC 通信，通道与共享类型位于 `apps
 - Session/终端：`sessions:list`、`sessions:environment`、`sessions:create`、`sessions:rename`、`sessions:close`、`terminal:write`、`terminal:resize`、`app:status`；
 - 通用设置与主题：`settings:get-general`、`settings:update-general`、`theme:get-state`；
 - 应用更新：`updates:get-state`、`updates:set-automatic-checks`、`updates:check`、`updates:download`、`updates:cancel`、`updates:install-impact`、`updates:install`；
-- MCP：`mcp:get-settings`、`mcp:update-settings`、`mcp:regenerate-token`、`mcp:revoke-token`、`mcp:get-status`、`mcp:list-shared`、`mcp:share-session`、`mcp:unshare-session`、`mcp:decide-approval`。
+- MCP：`mcp:get-settings`、`mcp:update-settings`、`mcp:regenerate-token`、`mcp:revoke-token`、`mcp:get-status`、`mcp:list-shared`、`mcp:share-session`、`mcp:unshare-session`、`mcp:get-pending-approval`、`mcp:decide-approval`。
 
 事件通道包括 `terminal:output`、`session:changed`、`theme:changed`、`updates:changed`、`mcp:approval`、`mcp:approval-closed` 和 `mcp:execution`。
 
